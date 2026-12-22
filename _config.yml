@@ -88,3 +88,6 @@ styles:
 # Build settings
 highlighter: null
 markdown: kramdown
+
+# Local design drafts are never part of the site.
+exclude: [drafts]
