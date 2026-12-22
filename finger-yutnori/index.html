@@ -12,27 +12,93 @@ body{display:flex;align-items:center;justify-content:center}
 .web-name-input{position:absolute;box-sizing:border-box;margin:0;padding:0 4px;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;outline:none}
 .web-name-input::selection{background:transparent}
 .web-name-input:focus{box-shadow:0 0 0 2px #fff}
-#loading{position:absolute;text-align:center;pointer-events:none}
+#start{position:absolute;box-sizing:border-box;width:min(100%,24rem);max-height:100%;overflow-y:auto;padding:24px;text-align:center;line-height:1.6;word-break:keep-all;text-wrap:balance}
+#start h1{margin:0 0 16px;font-size:1.75rem}
+#start p{margin:0 0 12px}
+#start button{margin-top:12px;padding:14px 24px;border:0;border-radius:8px;background:#5fd38d;color:#10261a;font:inherit;font-weight:bold;cursor:pointer}
+#start button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#start details{margin-top:20px;text-align:left;text-wrap:wrap}
+#start summary{padding:10px;text-align:center;cursor:pointer;color:#5fd38d}
+#start h2{margin:12px 0 2px;font-size:1rem;color:#5fd38d}
+#start details p{margin:0;font-size:.9375rem}
+#mobile{display:none}
+@media (pointer:coarse){#mobile{display:block}}
+[hidden]{display:none!important}
 progress{width:200px;margin-top:12px}
 #credits{position:fixed;right:6px;bottom:4px;font-size:12px;color:#aaa}
 </style>
 </head>
 <body>
 <div id="game"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
-<div id="loading"><div id="message">불러오는 중...</div><progress id="bar" max="1" value="0"></progress></div>
+<div id="start">
+<h1>손가락 윷놀이</h1>
+<p>한 화면에서 둘이 번갈아 하는 게임이에요.</p>
+<p id="notice">시작하려면 게임 파일 약 <strong>22MB</strong>를 내려받아야 해요.</p>
+<p id="mobile">모바일 데이터를 쓰고 있다면 요금이 나올 수 있으니 와이파이에서 받는 걸 권해요.</p>
+<button id="download" type="button">다운로드하고 시작 (22MB)</button>
+<div id="loading" role="status" hidden><div id="message"></div><progress id="bar" max="1" value="0"></progress></div>
+<details>
+<summary>게임 방법</summary>
+<h2>차례</h2>
+<p>한 화면을 둘이 번갈아 써요. 첫 번째 사람이 고르는 동안 두 번째 사람은 화면을 보지 않아요. 다 고르면 상대를 부르고, 두 번째 사람이 혼자 화면을 보며 골라요. 결과는 함께 봐요.</p>
+<p>이긴 사람만 자기가 낸 수만큼 말을 옮겨요. 같은 수를 내면 다시 골라요.</p>
+<h2>이기는 손가락</h2>
+<p>1은 5와 4, 2는 1과 5, 3은 2와 1, 4는 3과 2, 5는 4와 3을 이겨요. 주먹은 5와 4를 이기고 1, 2, 3에게 져요. 주먹으로 이기면 말 하나가 뒤로 한 칸 가요.</p>
+<h2>말 옮기기</h2>
+<p>상대 말을 잡으면 처음으로 돌려보내고 한 칸 더 가요. 내 말끼리 만나면 업고 함께 가요. 위쪽 두 꼭짓점이나 가운데에서 출발하면 지름길로 가요.</p>
+<h2>승리</h2>
+<p>말 네 개가 먼저 모두 들어오면 이겨요.</p>
+<p>게임 중에도 오른쪽 위의 ? 버튼으로 다시 볼 수 있어요.</p>
+</details>
+</div>
 <a id="credits" href="credits.html" target="_blank" rel="noopener">출처</a>
-<script src="Build/yutnori-web.loader.js"></script>
 <script>
-createUnityInstance(document.getElementById("unity-canvas"), {
-  dataUrl: "Build/yutnori-web.data.unityweb",
-  frameworkUrl: "Build/yutnori-web.framework.js.unityweb",
-  codeUrl: "Build/yutnori-web.wasm.unityweb",
-  companyName: "DefaultCompany",
-  productName: "Finger Yutnori",
-  productVersion: "0.1"
-}, function (p) { document.getElementById("bar").value = p; })
-.then(function (u) { window.unityInstance = u; document.getElementById("loading").remove(); })
-.catch(function (e) { document.getElementById("message").textContent = "게임을 불러오지 못했어요: " + e; });
+// Nothing under Build/ is requested until the player presses the button.
+var byId = document.getElementById.bind(document);
+function fail(error) {
+  attempts++;
+  console.error(error);
+  byId("message").textContent = "게임을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+  byId("bar").hidden = true;
+  byId("download").textContent = "다시 시도";
+  byId("download").hidden = false;
+}
+var attempts = 0;
+function startGame() {
+  var attempt = ++attempts;
+  createUnityInstance(byId("unity-canvas"), {
+    dataUrl: "Build/yutnori-web.data.unityweb",
+    frameworkUrl: "Build/yutnori-web.framework.js.unityweb",
+    codeUrl: "Build/yutnori-web.wasm.unityweb",
+    companyName: "DefaultCompany",
+    productName: "Finger Yutnori",
+    productVersion: "0.1"
+  }, function (progress) {
+    if (attempt !== attempts) return;
+    byId("bar").value = progress;
+    byId("message").textContent = "내려받는 중... " + Math.round(progress * 100) + "%";
+  }).then(function (unity) {
+    window.unityInstance = unity;
+    byId("start").remove();
+  }).catch(fail);
+}
+// The Unity loader leaves a broken download as an unhandled rejection.
+window.addEventListener("unhandledrejection", function (event) {
+  if (!window.unityInstance) fail(event.reason);
+});
+byId("download").onclick = function () {
+  this.hidden = true;
+  byId("loading").hidden = false;
+  byId("bar").hidden = false;
+  byId("bar").value = 0;
+  byId("message").textContent = "내려받는 중... 0%";
+  if (window.createUnityInstance) return startGame();
+  var script = document.createElement("script");
+  script.src = "Build/yutnori-web.loader.js";
+  script.onload = startGame;
+  script.onerror = fail;
+  document.body.appendChild(script);
+};
 </script>
 </body>
 </html>
