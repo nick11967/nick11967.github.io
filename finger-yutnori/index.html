@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>손가락 윷놀이</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:sans-serif;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#game{position:relative;width:min(100vw,56.25vh);height:min(100vh,177.78vw);width:min(100dvw,56.25dvh);height:min(100dvh,177.78dvw)}
+#unity-canvas{display:block;width:100%;height:100%;background:#000;outline:none}
+.web-name-input{position:absolute;box-sizing:border-box;margin:0;padding:0 4px;border:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;outline:none}
+.web-name-input::selection{background:transparent}
+.web-name-input:focus{box-shadow:0 0 0 2px #fff}
+#loading{position:absolute;text-align:center;pointer-events:none}
+progress{width:200px;margin-top:12px}
+#credits{position:fixed;right:6px;bottom:4px;font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+<div id="game"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+<div id="loading"><div id="message">불러오는 중...</div><progress id="bar" max="1" value="0"></progress></div>
+<a id="credits" href="credits.html" target="_blank" rel="noopener">출처</a>
+<script src="Build/yutnori-web.loader.js"></script>
+<script>
+createUnityInstance(document.getElementById("unity-canvas"), {
+  dataUrl: "Build/yutnori-web.data.unityweb",
+  frameworkUrl: "Build/yutnori-web.framework.js.unityweb",
+  codeUrl: "Build/yutnori-web.wasm.unityweb",
+  companyName: "DefaultCompany",
+  productName: "Finger Yutnori",
+  productVersion: "0.1"
+}, function (p) { document.getElementById("bar").value = p; })
+.then(function (u) { window.unityInstance = u; document.getElementById("loading").remove(); })
+.catch(function (e) { document.getElementById("message").textContent = "게임을 불러오지 못했어요: " + e; });
+</script>
+</body>
+</html>
