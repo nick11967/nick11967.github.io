@@ -1,0 +1,5 @@
+.clip{display:block;width:100%;height:100%;object-fit:cover}
+.clip-toggle{position:absolute;right:.75rem;bottom:.75rem;min-width:0;font:500 .85rem/1 inherit;font-family:inherit;color:#fff;background:rgb(16 20 26/.78);border:0;border-radius:4px;padding:.5rem .7rem;cursor:pointer;opacity:0;transition:opacity .15s}
+:hover>.clip-toggle,.clip-toggle:focus-visible{opacity:1}
+@media(hover:none){.clip-toggle{opacity:1}}
+@media(prefers-reduced-motion:reduce){.clip-toggle{opacity:1}}

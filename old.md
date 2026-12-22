@@ -1,6 +1,7 @@
 ---
 layout: page
 title: Main page
+permalink: /old/
 subtitle:
 sitemap:
   priority: 0.9
