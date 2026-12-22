@@ -16,6 +16,7 @@ def rule(rel):
     if rel == 'robots/me.webp': return 600, 80                 # shows at most ~280 px tall in draft 2's lineup
     if rel.startswith('robots/'): return None, 82
     if os.path.exists(os.path.join(SRC, rel[:-5] + '.mp4')): return VIDEO_LONG, 72   # a clip's poster
+    if rel == 'img/pices-method.webp': return 1800, 80         # small lettering, read enlarged
     if rel.startswith('img/'): return 1200, 80                 # paper figures, shown up to ~600 px wide
     return 1200, 78
 def stale(src, out): return FORCE or not os.path.exists(out) or os.path.getmtime(out) < max(os.path.getmtime(src), os.path.getmtime(__file__))

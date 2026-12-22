@@ -2,7 +2,8 @@
 // usage: node _tools/check.mjs      (the site root served at $SITE, default http://localhost:4174/; exits 1 on any problem)
 import {spawn} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
-const pages = process.argv.slice(2).length ? process.argv.slice(2) : ['index.html'];
+import {tidy} from './tidy.mjs';
+const pages = process.argv.slice(2).length ? process.argv.slice(2) : ['index.html', 'conferences.html'];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0;
 const test = `(async () => {
@@ -19,14 +20,20 @@ const test = `(async () => {
     for (const li of list.children) { const h = li.querySelector('h3'); if (!h) continue; const top = Math.round(li.getBoundingClientRect().top), y = h.getBoundingClientRect().top - li.getBoundingClientRect().top; (rows.get(top) || rows.set(top, []).get(top)).push([h.textContent, y]); }
     for (const r of rows.values()) { const ys = r.map(x => x[1]); if (Math.max(...ys) - Math.min(...ys) > 1.5) out.push('card titles not level: ' + r.map(([t, y]) => t + ' ' + Math.round(y)).join(', ')); }
   }
+  // The first picture of every robot fills its box, so the row starts at one size.
+  for (const f of document.querySelectorAll('.fleet .reel>figure:first-child')) {
+    const m = f.firstElementChild; let w = m.naturalWidth, h = m.naturalHeight;
+    if (m.tagName === 'VIDEO') { const p = new Image(); p.src = m.poster; await p.decode(); w = p.naturalWidth; h = p.naturalHeight; } else { m.loading = 'eager'; await m.decode(); w = m.naturalWidth; h = m.naturalHeight; }
+    if (Math.abs(w / h - .8) > .01) out.push('first robot picture is not 4:5: ' + m.getAttribute('src') + ' ' + w + 'x' + h);
+  }
   let stops = 0; for (const e of document.querySelectorAll('a,button,[tabindex]')) if (e.tabIndex >= 0 && e.getClientRects().length && !e.closest('[hidden],dialog')) { const g = e.closest('.reel>figure'); if (!g || Math.abs(g.getBoundingClientRect().left - g.parentElement.getBoundingClientRect().left) < 2) stops++; else { out.push('hidden gallery slide takes keyboard focus'); break; } }
-  // While a robot carries its photo, the photo must stay inside its room (bands clip whatever sticks out).
+  // While a robot carries its photo, the photo must not be cut off: either it stays inside the band, or the band lets it show past the top.
   const poke = new Set();
   for (let y = 0; y < d.scrollHeight; y += innerHeight * .2) {
     scrollTo(0, y); await wait(60);
     for (const band of document.querySelectorAll('[data-robot]')) {
       const c = band.querySelector('.cargo').getBoundingClientRect(), r = band.getBoundingClientRect();
-      if (c.top < r.top - 1) poke.add(band.dataset.robot + ' photo cut off at the top by ' + Math.round(r.top - c.top) + 'px');
+      if (c.top < r.top - 1 && getComputedStyle(band).overflowY !== 'visible') poke.add(band.dataset.robot + ' photo cut off at the top by ' + Math.round(r.top - c.top) + 'px');
     }
   }
   out.push(...poke);
@@ -62,10 +69,10 @@ async function run(port, page, width, height) {
 }
 // One browser per page: a tab that is not in front stops drawing, which would look like a broken gallery.
 await Promise.all(pages.map(async (page, k) => {
-  const port = 9333 + k, chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync('/tmp/check-')}`, 'about:blank'], {stdio: 'ignore'});
+  const dir = mkdtempSync('/tmp/check-'), port = 9333 + k, chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], {stdio: 'ignore'});
   try {
     for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await wait(150); } }
     await run(port, page, 375, 760); await run(port, page, 1024, 720); await run(port, page, 1360, 850);
-  } finally { chrome.kill(); }
+  } finally { await tidy(chrome, dir); }
 }));
 process.exit(bad ? 1 : 0);

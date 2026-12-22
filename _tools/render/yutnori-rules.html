@@ -1,0 +1,28 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- Finger Yutnori rules on one page, 1080x1640 like the title screen, using only the game's own pictures and typeface.
+     Needs github.com/upnl/finger-yutnori checked out at ~/finger-yutnori/finger-yutnori. Rules: its README and BattleManager.cs.
+     Screenshot it with headless Chrome (allow file access from files) and save it as _src/home/media/finger-rules.webp. -->
+<base href="../../../finger-yutnori/finger-yutnori/Assets/">
+<style>
+@font-face{font-family:DGM;src:url("TextMesh%20Pro/Fonts/DungGeunMo.ttf")}
+body{margin:0;width:1080px;height:1640px;background:#000;color:#fff;font:42px/1.24 DGM;position:relative;overflow:hidden}
+img{image-rendering:pixelated;display:block}
+h1{font-size:104px;line-height:1;font-weight:400;text-align:center;margin:0;position:absolute;top:44px;left:0;right:0}
+p{margin:0;position:absolute}
+img,.board{position:absolute}
+b{font-weight:400;color:#ffd23c}
+.board{left:44px;top:945px;width:350px;height:350px;overflow:hidden}
+.board img{width:378px;left:-14px;top:-161px;image-rendering:auto}
+</style>
+<h1>HOW TO PLAY</h1>
+<p style="top:180px;left:50px;right:50px;text-align:center">Both players secretly pick <b>0 to 5 fingers</b>.<br>Each hand beats the next two clockwise.<br>A fist beats only 4 and 5.</p>
+<img src="Images/fingers/finger-ranking.png" style="left:156px;top:370px;width:768px;height:480px">
+<div class="board"><img src="Sprites/Board.png"></div>
+<p style="top:890px;left:430px;width:620px">The winner moves a piece<br><b>as many steps as fingers</b>.</p>
+<p style="top:1010px;left:430px;width:620px">Win with a fist and it goes<br><b>one step back</b>.</p>
+<img src="Images/characters/man_two/man_two1.png" style="left:424px;top:1126px;width:96px;height:96px">
+<p style="top:1130px;left:536px;width:500px">Pieces that meet<br>travel together.</p>
+<img src="Images/characters/man_attacking/man_attacking8.png" style="left:424px;top:1250px;width:96px;height:96px">
+<p style="top:1246px;left:536px;width:510px">Caught rivals restart,<br>and you step once more.</p>
+<img src="Images/effect/WinEffect.png" style="left:60px;top:1400px;width:288px;height:288px">
+<p style="top:1450px;left:390px;width:660px;font-size:52px">Bring <b>all four pieces</b><br>home first to win!</p>

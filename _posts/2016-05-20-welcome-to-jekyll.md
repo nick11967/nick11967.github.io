@@ -1,4 +1,5 @@
 ---
+published: false
 layout: page
 title:  "Welcome to Pudhina"
 subtitle: "A minimal Jekyll theme"

@@ -3,9 +3,10 @@
 // With LOAD=1 it stays at the top and films the first seconds after the page opens instead.
 import {spawn} from 'node:child_process';
 import {mkdtempSync, writeFileSync} from 'node:fs';
+import {tidy} from './tidy.mjs';
 const [page, sel, width = '1360', out = '.'] = process.argv.slice(2);
 const W = +width, H = W < 600 ? 760 : 850, wait = ms => new Promise(r => setTimeout(r, ms)), port = 9450 + (W % 50);
-const chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync('/tmp/film-')}`, 'about:blank'], {stdio: 'ignore'});
+const dir = mkdtempSync('/tmp/film-'), chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], {stdio: 'ignore'});
 try {
   for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await wait(150); } }
   const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {method: 'PUT'})).json();
@@ -27,4 +28,4 @@ try {
     writeFileSync(`${out}/f${k}.png`, Buffer.from(r.result.data, 'base64'));
   }
   ws.close();
-} finally { chrome.kill(); }
+} finally { await tidy(chrome, dir); }

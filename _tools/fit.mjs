@@ -2,6 +2,7 @@
 // usage: node _tools/fit.mjs <width> <page> ...   (the site root served at $SITE, default http://localhost:4174/)
 import {spawn} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
+import {tidy} from './tidy.mjs';
 const [width, ...pages] = process.argv.slice(2);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const probe = `(async () => {
@@ -18,7 +19,7 @@ const probe = `(async () => {
   return JSON.stringify(out);
 })()`;
 await Promise.all(pages.map(async (page, k) => {
-  const port = 9800 + k, chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync('/tmp/fit-')}`, 'about:blank'], {stdio: 'ignore'});
+  const dir = mkdtempSync('/tmp/fit-'), port = 9800 + k, chrome = spawn('google-chrome', ['--headless=new', '--disable-gpu', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, 'about:blank'], {stdio: 'ignore'});
   try {
     for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await wait(150); } }
     const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {method: 'PUT'})).json();
@@ -33,5 +34,5 @@ await Promise.all(pages.map(async (page, k) => {
     const r = await send('Runtime.evaluate', {expression: probe, awaitPromise: true, returnByValue: true});
     for (const row of JSON.parse(r.result.result.value)) if (row[2] >= 12) console.log(page.padEnd(22), row.join('  '));
     ws.close();
-  } finally { chrome.kill(); }
+  } finally { await tidy(chrome, dir); }
 }));

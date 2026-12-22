@@ -32,7 +32,7 @@ class Stand {
     this.floor = band.clientHeight;
     this.away = band.clientWidth - this.edge + cargo.offsetWidth + 40;
     el.style.width = r.w * this.s + 'px';
-    el.style.height = r.h * this.s + 'px';
+    el.style.height = r.foot[1] * this.s + 'px';   // ends at the wheels, so nothing hangs over the floor line
     el.style.backgroundSize = `${r.w * r.cols * this.s}px auto`;
   }
   aim() {

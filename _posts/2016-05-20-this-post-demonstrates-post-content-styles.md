@@ -1,4 +1,5 @@
 ---
+published: false
 layout: page
 title: "This post demonstrates post content styles"
 subtitle: "This is a subtitle"

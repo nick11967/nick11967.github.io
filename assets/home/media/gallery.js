@@ -11,7 +11,9 @@ for (const gal of document.querySelectorAll('.gal')) {
   bar.innerHTML = '<span class="cap"></span>' + `<button type="button" aria-label="Previous, ${name}">${arrow('M10 3 5 8l5 5')}</button><span class="n"></span><button type="button" aria-label="Next, ${name}">${arrow('m6 3 5 5-5 5')}</button>`;
   if (!many) for (const e of bar.querySelectorAll('button,.n')) { e.style.visibility = 'hidden'; e.tabIndex = -1; }
   const cap = bar.querySelector('.cap'), count = bar.querySelector('.n');
-  const at = () => Math.min(items.length - 1, Math.round(reel.scrollLeft / (reel.clientWidth || 1)));
+  // One slide plus the gap after it. The gap keeps the next picture's edge from showing when the width is not a whole pixel.
+  const step = () => many ? items[1].getBoundingClientRect().left - items[0].getBoundingClientRect().left || 1 : 1;
+  const at = () => Math.min(items.length - 1, Math.round(reel.scrollLeft / step()));
   // Only the slide in view can take keyboard focus (its picture opens the large view; a clip also has its Pause button).
   const show = () => {
     const k = at(); cap.textContent = items[k].querySelector('figcaption')?.textContent || ''; if (many) count.textContent = `${k + 1}/${items.length}`;
@@ -19,14 +21,18 @@ for (const gal of document.querySelectorAll('.gal')) {
   };
   setTimeout(show);  // again once clips.js has added its buttons
   if (many) {
-    const go = d => reel.scrollTo({left: (at() + d + items.length) % items.length * reel.clientWidth, behavior: calm ? 'instant' : 'smooth'});
+    // Quick clicks count from where the reel is heading, not from where it is mid-scroll.
+    let goal = null, rest = 0;
+    const settle = () => { clearTimeout(rest); rest = setTimeout(() => { goal = null; }, 400); };
+    const go = d => { goal = ((goal ?? at()) + d + items.length) % items.length; settle(); reel.scrollTo({left: goal * step(), behavior: calm ? 'instant' : 'smooth'}); };
+    reel.addEventListener('scroll', settle, {passive: true});
     const [prev, next] = bar.querySelectorAll('button'); prev.onclick = () => go(-1); next.onclick = () => go(1);
     reel.addEventListener('scroll', show, {passive: true}); new ResizeObserver(show).observe(reel);
   }
   gal.append(bar); show();
 }
 
-// Click (or Enter on) a picture or clip in any gallery to see it large. Esc, the close button or a click outside closes it.
+// Click (or Enter on) a picture or clip in any gallery to see it large. Esc, the close button, a click outside or a click on the large picture closes it; a large clip keeps clicks for its controls.
 const zoom = document.createElement('dialog');
 zoom.className = 'zoom';
 zoom.innerHTML = '<button type="button" class="zoom-close" aria-label="Close">×</button><figure></figure>';
@@ -43,9 +49,9 @@ const open = m => {
   stage.replaceChildren(big, Object.assign(document.createElement('figcaption'), {textContent: text}));
   zoom.showModal();
 };
-zoom.addEventListener('click', e => { if (e.target === zoom || e.target.closest('.zoom-close')) zoom.close(); });
-zoom.addEventListener('close', () => { stage.replaceChildren(); back?.focus(); });
-for (const m of document.querySelectorAll('.reel>figure>img, .reel>figure>video')) {
+zoom.addEventListener('click', e => { if (e.target === zoom || e.target.closest('.zoom-close') || e.target.tagName === 'IMG') zoom.close(); });
+zoom.addEventListener('close', () => { if (zoom.open) return; stage.replaceChildren(); back?.focus(); });
+for (const m of document.querySelectorAll('.reel>figure>img, .reel>figure>video, .shots>figure>img')) {
   m.setAttribute('role', 'button');
   if (m.tagName === 'IMG') m.setAttribute('aria-label', `Enlarge: ${m.alt}`);
   m.classList.add('zoomable');
