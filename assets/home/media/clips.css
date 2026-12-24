@@ -3,3 +3,5 @@
 :hover>.clip-toggle,.clip-toggle:focus-visible{opacity:1}
 @media(hover:none){.clip-toggle{opacity:1}}
 @media(prefers-reduced-motion:reduce){.clip-toggle{opacity:1}}
+.clip-toggle svg{display:none}
+@media(max-width:48rem){.clip-toggle span{display:none}.clip-toggle svg{display:block}.clip-toggle,.reel figure>.clip-toggle{display:grid;place-items:center;width:2rem;height:2rem;padding:0;border-radius:50%}}

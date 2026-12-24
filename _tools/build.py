@@ -1,4 +1,4 @@
-# Refresh the generated parts of index.html and conferences.html (papers, robots, hobbies, conferences, shared CSS) from parts.py.  usage: python3 _tools/build.py
+# Refresh the generated parts of index.html and conferences.html (papers, background, robots, hobbies, conferences, shared CSS) from parts.py.  usage: python3 _tools/build.py
 # Each page marks a shared part with <!--name-->...<!--/name--> (or /*name*/.../*/name*/ inside CSS and JS).
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -8,7 +8,7 @@ assert P.CSS.count('{') == P.CSS.count('}'), 'unbalanced braces in parts.CSS'
 D = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the site root
 R = {r['key']: r for r in P.ROBOTS}
 SHARED = {
-    'papers': P.papers(), 'robots': P.robots(), 'hobbies': P.hobbies(), 'conferences': P.conferences(), 'css': P.CSS,
+    'papers': P.papers(), 'background': P.background(), 'robots': P.robots(), 'hobbies': P.hobbies(), 'conferences': P.conferences(), 'css': P.CSS,
 }
 def build(name):
     path = f'{D}/{name}'; s = open(path).read(); done = []

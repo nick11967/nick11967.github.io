@@ -39,7 +39,7 @@ ROBOTS = [
     dict(key='rby1', name='RB-Y1', when='SNU MPR Lab, and Tommoro Robotics before', text='A surgical assistant that hands over the instrument you ask for out loud, smoothly and quickly. At Tommoro I set the robot up, ROS included.', media=[
         vid('rby1-moves', 'RB-Y1 swaying its torso and arms', '', '?v=2'), QUEST, TOOLS, img('rby1-banana', 'RB-Y1 reaching for a toy banana'), img('gripper', 'An RB-Y1 gripper with a depth camera on its wrist', 'Wrist camera')]),
     dict(key='ur', name='UR10e', when='SNU MPR Lab, now', text='My main robot for papers. I train VLA policies and test how well they manipulate.', media=[
-        vid('ur-cube', 'A UR10e picks up a red cube and stacks it on a green one', 'Cube stacking, 12×', '?v=2'), vid('ur-gello', 'Jimin moves the small GELLO arm and the UR10e behind it copies the motion', 'Me on the GELLO, 2×'), img('ur10e', 'UR10e behind the yellow and white GELLO arm that controls it'), img('gello', 'Close view of the GELLO arm resting on a duster box', 'The GELLO I assembled'), vid('gello-print', 'A 3D printer making yellow parts for the GELLO arm', 'Printing its parts, 2×'), img('both', 'RB-Y1 in front of a UR10e in the lab', 'Sharing a table with RB-Y1')]),
+        vid('ur-cube', 'A UR10e picks up a red cube and stacks it on a green one', 'Cube stacking, 10×', '?v=2'), vid('ur-gello', 'Jimin moves the small GELLO arm and the UR10e behind it copies the motion', 'Me on the GELLO, 2×'), img('ur10e', 'UR10e behind the yellow and white GELLO arm that controls it'), img('gello', 'Close view of the GELLO arm resting on a duster box', 'The GELLO I assembled'), vid('gello-print', 'A 3D printer making yellow parts for the GELLO arm', 'Printing its parts, 2×'), img('both', 'RB-Y1 in front of a UR10e in the lab', 'Sharing a table with RB-Y1')]),
     dict(key='g1', name='Unitree G1 Edu', when='SNU MPR Lab, just started', text='No project together yet. It already dances.', media=[
         vid('g1-dance', 'Unitree G1 dancing'), img('g1', 'Unitree G1 sitting with its face ring lit'), img('g1-reach', 'Seated Unitree G1 reaching out with both hands'), img('g1-fist', 'Seated Unitree G1 raising one hand'), img('g1-cross', 'Seated Unitree G1 with one arm across its chest')]),
     dict(key='sharpa', name='SharpaWave', when='SNU MPR Lab, just started', text='The start of my research on dexterous hands and tactile sensing.', media=[
@@ -78,6 +78,16 @@ def papers():
     return out
 def robots():
     return ''.join(f'''<li id="r-{r['key']}"><div>{gal(r['name'], r['media'])}</div><h3>{r['name']}</h3><p class="when">{r['when']}</p><p>{r['text']}</p></li>\n''' for r in ROBOTS)
+# Study and work, newest first: (years, place, link or '', role, what I did or '').
+BACKGROUND = [
+    ('2026 – now', 'Seoul National University', '', 'Integrated M.S./Ph.D. student, Artificial Intelligence', 'Machine Perception & Reasoning Lab, advised by Prof. Jonghyun Choi.'),
+    ('Mar – Aug 2025', 'Tommoro Robotics', 'https://tommoro.ai/', 'Research intern', 'Set up RB-Y1, built ROS 2 nodes for it, trained policies on it, and managed the models it ran.'),
+    ('Jan – Jun 2025', 'SNU Biointelligence Lab', 'https://snu-bi.github.io/', 'Undergraduate research intern', 'Fine-tuned openpi on ALOHA and collected data with Mobile ALOHA.'),
+    ('2021 – 2026', 'Seoul National University', '', 'B.S. in Computer Science and Engineering', ''),
+]
+def background():
+    row = lambda when, place, url, role, did: f'<li><p class="years">{when}</p><div><h3>' + (f'<a href="{url}">{place}</a>' if url else place) + f'</h3><p class="when">{role}</p>' + (f'<p>{did}</p>' if did else '') + '</div></li>\n'
+    return ''.join(row(*b) for b in BACKGROUND)
 def conferences():
     out = ''
     for c in CONFERENCES:
@@ -94,9 +104,10 @@ CSS = '''
 .paper-row .gal{height:auto;align-self:start}.paper-row .reel{height:auto;aspect-ratio:2/1;background:#fff;border:1px solid rgb(20 25 30/.16)}.paper-row .reel>figure>img{object-fit:contain;padding:.7rem}.paper-row .reel>figure>video{object-fit:contain;background:#fff}
 .paper-row h3{font-size:clamp(1.2rem,1.8vw,1.45rem);line-height:1.25;letter-spacing:-.015em;margin:0 0 .5rem;text-wrap:balance}.paper-row p{margin:0 0 .5rem;max-width:36rem}.paper-row .role{font-weight:500}
 .off-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.75rem}.off-grid li>div,.fleet li>div{margin-bottom:.6rem}.off-grid .reel,.fleet .reel{height:auto;aspect-ratio:4/5}.off-grid h3{margin:0 0 .2rem;font-size:1.15rem;line-height:1.3}.off-grid p{margin:0;font-size:1rem}
+.past{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.25rem 2.75rem}.past li{border-top:1px solid rgb(20 25 30/.16);padding-top:1rem}.past h3{margin:0 0 .15rem;font-size:1.15rem;line-height:1.3}.past p{margin:0;font-size:1rem}.past .years{font-size:.95rem;color:var(--soft);margin-bottom:.35rem}
 /* Every picture is shown whole: never cropped, no backdrop, centred in its box so neighbours share a middle line. */
 .reel>figure>img,.reel>figure>video{object-fit:contain;object-position:50% 50%}
 .ico{width:1em;height:1em;vertical-align:-.13em;margin-right:.35em;fill:currentColor;flex:none}.when{font-weight:500;margin:0 0 .3rem!important}
 @media(max-width:60rem){.off-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:48rem){.paper-row{grid-template-columns:minmax(0,1fr);gap:1rem;margin-bottom:2.5rem}.off-grid{gap:2rem 1rem}}
+@media(max-width:48rem){.past{grid-template-columns:minmax(0,1fr);gap:1.5rem}.paper-row{grid-template-columns:minmax(0,1fr);gap:1rem;margin-bottom:2.5rem}.off-grid{gap:2rem 1rem}}
 '''

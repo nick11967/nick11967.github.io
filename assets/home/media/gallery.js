@@ -32,10 +32,12 @@ for (const gal of document.querySelectorAll('.gal')) {
   gal.append(bar); show();
 }
 
-// Click (or Enter on) a picture or clip in any gallery to see it large. Esc, the close button, a click outside or a click on the large picture closes it; a large clip keeps clicks for its controls.
+// Click (or Enter on) a picture or clip in any gallery to see it large. Esc or a click anywhere closes it, except on a clip's control bar.
 const zoom = document.createElement('dialog');
 zoom.className = 'zoom';
-zoom.innerHTML = '<button type="button" class="zoom-close" aria-label="Close">×</button><figure></figure>';
+zoom.innerHTML = '<figure></figure>';
+const shut = Object.assign(document.createElement('button'), {type: 'button', className: 'zoom-close', textContent: '×'});
+shut.setAttribute('aria-label', 'Close');
 document.body.append(zoom);
 const stage = zoom.querySelector('figure');
 let back = null;
@@ -46,10 +48,15 @@ const open = m => {
     : Object.assign(document.createElement('img'), {src: m.currentSrc || m.src, alt: m.alt});
   if (m.tagName === 'VIDEO') big.setAttribute('aria-label', m.getAttribute('aria-label') || '');
   const text = m.closest('figure').querySelector('figcaption')?.textContent || m.alt || m.getAttribute('aria-label') || '';
-  stage.replaceChildren(big, Object.assign(document.createElement('figcaption'), {textContent: text}));
+  const box = document.createElement('div'); box.className = 'zoom-box'; box.append(shut, big);
+  stage.replaceChildren(box, Object.assign(document.createElement('figcaption'), {textContent: text}));
   zoom.showModal();
 };
-zoom.addEventListener('click', e => { if (e.target === zoom || e.target.closest('.zoom-close') || e.target.tagName === 'IMG') zoom.close(); });
+zoom.addEventListener('click', e => {
+  // With reduced motion a clip waits for its play button, so there the whole clip keeps its clicks.
+  if (e.target.tagName === 'VIDEO' && (calm || e.clientY > e.target.getBoundingClientRect().bottom - 72)) return;
+  zoom.close();
+});
 zoom.addEventListener('close', () => { if (zoom.open) return; stage.replaceChildren(); back?.focus(); });
 for (const m of document.querySelectorAll('.reel>figure>img, .reel>figure>video, .shots>figure>img')) {
   m.setAttribute('role', 'button');

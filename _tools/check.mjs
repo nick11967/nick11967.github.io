@@ -20,6 +20,11 @@ const test = `(async () => {
     for (const li of list.children) { const h = li.querySelector('h3'); if (!h) continue; const top = Math.round(li.getBoundingClientRect().top), y = h.getBoundingClientRect().top - li.getBoundingClientRect().top; (rows.get(top) || rows.set(top, []).get(top)).push([h.textContent, y]); }
     for (const r of rows.values()) { const ys = r.map(x => x[1]); if (Math.max(...ys) - Math.min(...ys) > 1.5) out.push('card titles not level: ' + r.map(([t, y]) => t + ' ' + Math.round(y)).join(', ')); }
   }
+  // The robot beside each carried photo is on screen.
+  for (const b of document.querySelectorAll('.band[data-robot]')) {
+    const cs = getComputedStyle(b), c = b.querySelector('.cargo'), right = c.offsetLeft + c.offsetWidth - 8 + cs.getPropertyValue('--stand') * cs.getPropertyValue('--ppm');
+    if (!(right <= d.clientWidth)) out.push('robot ' + b.dataset.robot + ' ends at ' + Math.round(right) + ', off the screen');
+  }
   // The first picture of every robot fills its box, so the row starts at one size.
   for (const f of document.querySelectorAll('.fleet .reel>figure:first-child')) {
     const m = f.firstElementChild; let w = m.naturalWidth, h = m.naturalHeight;

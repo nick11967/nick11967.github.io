@@ -4,7 +4,12 @@ for (const v of document.querySelectorAll('video.clip')) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'clip-toggle';
   let wanted = !calm;
-  const label = () => { b.textContent = wanted ? 'Pause' : 'Play'; b.setAttribute('aria-label', `${b.textContent}: ${v.getAttribute('aria-label')}`); };
+  // The word on wide screens, the icon on small ones, where the word would cover the picture.
+  const label = () => {
+    const word = wanted ? 'Pause' : 'Play';
+    b.innerHTML = `<span>${word}</span><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="${wanted ? 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z' : 'M4 2v12l10-6z'}"/></svg>`;
+    b.setAttribute('aria-label', `${word}: ${v.getAttribute('aria-label')}`);
+  };
   b.onclick = () => { wanted = !wanted; label(); wanted ? v.play() : v.pause(); };
   label(); v.after(b);
   // A clip shown whole (object-fit: contain) may not fill its box: keep the button on the picture's own corner.
